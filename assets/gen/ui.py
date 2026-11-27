@@ -27,16 +27,14 @@ def big(cv, x, y, string, c, k=2, accent=None):
 LINE = "I build whatever I'm curious about."
 
 def header(name_c, line_c):
-    """the name, one line under it, and a blinking cursor; centred"""
+    """the name and one line under it; centred"""
     nw = big(Canvas(1, 1), 0, 0, "Hüseyn Teymurzade", name_c) - 2
     W = nw + 24
-    cv, cur = Canvas(W, 33), Canvas(W, 33)
+    cv = Canvas(W, 33)
     big(cv, (W - nw) // 2, 3, "Hüseyn Teymurzade", name_c, accent=ORANGE)
     lw = text_width(LINE) + 5
-    x = cv.text((W - lw) // 2, 25, LINE, line_c)
-    cur.rect(x + 1, 25, 3, 5, ORANGE)
-    css = ".c{animation:b 1.1s steps(1) infinite}@keyframes b{50%{opacity:0}}"
-    return svg(cv, [(cur, "c")], scale=4, label=f"Hüseyn Teymurzade — {LINE}", css=css)
+    cv.text((W - lw) // 2, 25, LINE, line_c)
+    return svg(cv, scale=4, label=f"Hüseyn Teymurzade — {LINE}")
 
 GLYPHS = {
     "linkedin": ("LinkedIn", ["x......", ".......", "x..xxx.", "x..x..x", "x..x..x", "x..x..x", "x..x..x"], "#7fa8d8"),
