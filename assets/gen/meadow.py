@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""meadow.svg: a still from The Wind Rises (Studio Ghibli's free-use stills)
+"""hill.svg: a still from The Wind Rises (Studio Ghibli's free-use stills)
 with two birds crossing slowly in front of the big cloud and petals drifting
 off the hill. The name and the line sit above it, in header-{dark,light}.svg.
 
@@ -55,6 +55,6 @@ out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="16
        birds,
        *(p[0] for p in petals),
        "</g>", "</svg>\n"]
-with open(os.path.join(HERE, "meadow.svg"), "w") as f:
+with open(os.path.join(HERE, "hill.svg"), "w") as f:
     f.write("\n".join(out))
-print("meadow.svg")
+print("hill.svg")

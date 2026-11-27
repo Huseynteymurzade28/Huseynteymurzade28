@@ -8,5 +8,5 @@
 </p>
 
 <p align="center">
-  <img src="assets/meadow.svg" width="100%" alt="a meadow under a big summer cloud, two birds and drifting petals (still from The Wind Rises, Studio Ghibli)" />
+  <img src="assets/hill.svg" width="100%" alt="a meadow under a big summer cloud, two birds and drifting petals (still from The Wind Rises, Studio Ghibli)" />
 </p>
