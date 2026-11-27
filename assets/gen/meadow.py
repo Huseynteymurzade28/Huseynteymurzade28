@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """meadow.svg: a still from The Wind Rises (Studio Ghibli's free-use stills)
-with the name and the one line written into the sky in the pixel font, and a
-few petals drifting off the hill.
+with the name and the one line written into the sky in the pixel font, two
+birds crossing slowly in front of the big cloud, and petals drifting off the hill.
 
 Source image: assets/src/meadow.jpg (1600x900), embedded as base64.
 No dependencies.  python3 assets/gen/meadow.py
@@ -24,24 +24,36 @@ def type_layer(c, dx=0, dy=0):
     return cv, end
 
 shadow, _ = type_layer(INK, 1, 1)
-text, end = type_layer(CREAM)
-cur = Canvas(W, H)
-cur.rect(end + 1, Y + 22, 3, 5, ORANGE)
+text, _ = type_layer(CREAM)
 
 # petals: (start x, start y, size, delay s, duration s, colour)
 PETALS = ((190, 190, 2, 0, 14, "#f4b6c8"), (255, 200, 1, 3, 11, "#fbf6ea"),
           (300, 175, 2, 6, 16, "#f4b6c8"), (120, 205, 1, 8, 12, "#f9d9a8"),
-          (335, 195, 1, 10, 13, "#f4b6c8"))
+          (335, 195, 1, 10, 13, "#f4b6c8"), (220, 210, 1, 12, 15, "#fbf6ea"))
 
 def petal(i, x, y, s, delay, dur, c):
     return (f'<rect class="p{i}" x="{x}" y="{y}" width="{s}" height="{s}" fill="{c}"/>',
-            f".p{i}{{opacity:0;animation:d{i} {dur}s steps({dur * 4}) {delay}s infinite}}"
+            f".p{i}{{opacity:0;animation:d{i} {dur * 1.5:g}s steps({dur * 6}) {delay}s infinite}}"
             f"@keyframes d{i}{{0%{{opacity:0;transform:translate(0,0)}}"
             f"10%{{opacity:1}}50%{{transform:translate(60px,-34px)}}"
             f"85%{{opacity:1}}100%{{opacity:0;transform:translate(130px,-52px)}}}}")
 
 petals = [petal(i, *p) for i, p in enumerate(PETALS)]
-css = (".c{animation:b 1.1s steps(1) infinite}@keyframes b{50%{opacity:0}}"
+
+# birds: two wing frames that swap slowly, the pair gliding left to right over the cloud
+UP, DOWN = ["#...#", ".#.#.", "..#.."], [".....", "#####", "..#.."]
+BIRDS = ((0, 0), (9, 4))
+def frame(rows, cls):
+    cv = Canvas(W, H)
+    for bx, by in BIRDS: cv.blit(bx, by, rows, {"#": "#4a4458"})
+    return f'<g class="{cls}">{_paths(cv)}</g>'
+birds = (f'<g class="fly" transform="translate(-20 112)">'
+         f'<g class="fly2">{frame(UP, "wu")}{frame(DOWN, "wd")}</g></g>')
+css = (".fly2{opacity:0;animation:fly 48s steps(240) 2s infinite}"
+       "@keyframes fly{0%{opacity:0;transform:translate(0,0)}8%{opacity:.85}"
+       "50%{transform:translate(85px,-8px)}80%{opacity:.85}100%{opacity:0;transform:translate(170px,-4px)}}"
+       ".wd{animation:flap 1.6s steps(1) infinite}.wu{animation:flap 1.6s steps(1) -.8s infinite}"
+       "@keyframes flap{50%{opacity:0}}"
        + "".join(p[1] for p in petals))
 
 with open(os.path.join(HERE, "src", "meadow.jpg"), "rb") as f:
@@ -54,7 +66,7 @@ out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="16
        f'<image width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{jpg}"/>',
        '<g shape-rendering="crispEdges">',
        _paths(shadow), _paths(text),
-       f'<g class="c">{_paths(cur)}</g>',
+       birds,
        *(p[0] for p in petals),
        "</g>", "</svg>\n"]
 with open(os.path.join(HERE, "meadow.svg"), "w") as f:
